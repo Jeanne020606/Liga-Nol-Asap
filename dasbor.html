@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#008069">
+<title>Dasbor Liga Nol Asap</title>
+<meta name="description" content="Dasbor Liga Nol Asap: kualitas udara per RW, klasemen Liga RW, dan laporan warga untuk kader. Tim Follibrium, AIRIMPACT 2026.">
+<script>
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem("lna-theme"); } catch (e) {}
+    if (!t) t = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", t);
+  })();
+</script>
+<style>
+:root, [data-theme="light"]{
+  --app:#F0F2F5; --panel:#FFFFFF; --head:#008069; --head-text:#FFFFFF; --head-sub:rgba(255,255,255,.82);
+  --text:#111B21; --text-2:#667781; --line:#E9EDEF; --brand:#008069; --accent:#00A884; --accent-soft:#D9FDD3;
+  --base-line:#8696A0; --band:rgba(0,168,132,.10); --grid:#E9EDEF; --hover:#F5F6F6; --field:#FFFFFF;
+}
+[data-theme="dark"]{
+  --app:#0B141A; --panel:#111B21; --head:#202C33; --head-text:#E9EDEF; --head-sub:#8696A0;
+  --text:#E9EDEF; --text-2:#8696A0; --line:#222D34; --brand:#00A884; --accent:#00A884; --accent-soft:#103529;
+  --base-line:#667781; --band:rgba(0,168,132,.14); --grid:#222D34; --hover:#202C33; --field:#202C33;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--app);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}
+svg{display:block}
+
+/* header */
+.head{position:sticky;top:0;z-index:5;background:var(--head);color:var(--head-text);padding:env(safe-area-inset-top) 0 0}
+.head-in{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 16px}
+.head h1{margin:0;font-size:18px;font-weight:500;flex:1;min-width:0}
+.head h1 small{display:block;font-size:13px;font-weight:400;color:var(--head-sub)}
+.ib{background:none;border:none;padding:8px;border-radius:50%;cursor:pointer;color:inherit;display:grid;place-items:center}
+.ib:hover{background:rgba(255,255,255,.12)}
+.tabs{max-width:1100px;margin:0 auto;display:flex;padding:0 8px}
+.tabs button{flex:1;max-width:200px;background:none;border:none;border-bottom:3px solid transparent;color:var(--head-sub);padding:10px 8px 9px;cursor:pointer;font-weight:500;font-size:14px;text-transform:uppercase;letter-spacing:.02em;display:flex;align-items:center;justify-content:center;gap:6px}
+.tabs button.on{color:var(--head-text);border-bottom-color:var(--head-text)}
+[data-theme="dark"] .tabs button.on{color:var(--accent);border-bottom-color:var(--accent)}
+.tabs svg{width:14px;height:14px}
+.badge{background:#25D366;color:#111B21;border-radius:10px;font-size:11.5px;font-weight:600;padding:0 6px;min-width:19px;text-align:center;line-height:19px}
+
+/* body */
+.wrap{max-width:1100px;margin:0 auto;padding:14px 12px calc(28px + env(safe-area-inset-bottom))}
+.sec{background:var(--panel);border-radius:10px;padding:16px 18px 18px;margin-bottom:12px}
+.sec h2{margin:0 0 12px;font-size:15px;font-weight:500;color:var(--brand);display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.sec h2 .aside{color:var(--text-2);font-weight:400;font-size:12.5px}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-2px 0 12px}
+.bar select{background:var(--field);border:1px solid var(--line);border-radius:8px;padding:7px 10px;color:var(--text)}
+.note{color:var(--text-2);font-size:12.5px;margin:10px 0 0}
+.banner{border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:13.5px;display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--accent-soft)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:8px}
+.stat{padding:12px 14px;border-right:1px solid var(--line)}
+.stat:last-child{border-right:none}
+@media (max-width:640px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .stat:nth-child(2){border-right:none}
+  .stat:nth-child(-n+2){border-bottom:1px solid var(--line)}
+}
+.stat span{display:block;color:var(--text-2);font-size:12.5px}
+.stat b{display:block;font-size:26px;font-weight:400;margin-top:2px;font-variant-numeric:tabular-nums}
+.stat em{font-style:normal;font-size:12.5px;display:flex;align-items:center;gap:6px;color:var(--text-2)}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+.chart{width:100%;height:auto;margin-top:14px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:var(--text-2);margin-top:4px}
+.legend i{display:inline-block;width:16px;height:2px;vertical-align:middle;margin-right:6px}
+
+/* league as list on phones, table on wide */
+.league{list-style:none;margin:0;padding:0}
+.league li{display:grid;grid-template-columns:28px 1fr 120px;gap:4px 12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.league li:last-child{border-bottom:none}
+.league .pos{color:var(--text-2);font-size:14px}
+.league .nm{font-weight:500}
+.league .nm small{display:block;color:var(--text-2);font-weight:400;font-size:12.5px}
+.league .sub{grid-column:2 / 4;display:flex;gap:16px;color:var(--text-2);font-size:12.5px;flex-wrap:wrap}
+.league .sub b{color:var(--text);font-weight:500}
+.meter{display:flex;align-items:center;gap:8px}
+.meter div{flex:1;height:4px;border-radius:2px;background:var(--line)}
+.meter div i{display:block;height:100%;border-radius:2px;background:var(--accent)}
+.meter b{font-weight:600;width:28px;text-align:right;font-variant-numeric:tabular-nums}
+
+/* reports */
+.reports{list-style:none;margin:0;padding:0}
+.reports li{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.reports li:last-child{border-bottom:none}
+.reports .ic{width:40px;height:40px;border-radius:50%;background:var(--accent-soft);color:var(--brand);display:grid;place-items:center;flex:none;font-size:12px;font-weight:600}
+.reports .tx{flex:1;min-width:0}
+.reports .tx b{font-weight:500}
+.reports .tx small{display:block;color:var(--text-2);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reports .new{color:#25D366;font-size:11.5px;font-weight:600;margin-left:6px}
+.reports select{background:var(--field);border:1px solid var(--line);border-radius:8px;padding:6px 6px;font-size:13.5px;color:var(--text)}
+.forward{background:var(--app);border-radius:8px;padding:12px 14px;white-space:pre-line;font-size:14px}
+.btn{background:var(--accent);color:#fff;border:none;border-radius:20px;padding:8px 18px;cursor:pointer;font-size:14px}
+.btn.ghost{background:none;border:1px solid var(--accent);color:var(--brand)}
+[data-theme="dark"] .btn.ghost{color:var(--accent)}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13.5px}
+.flow div{border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+.flow div small{display:block;color:var(--text-2);font-size:12px}
+.flow span{color:var(--text-2)}
+
+/* gate */
+.gate{background:var(--panel);border-radius:10px;padding:44px 20px;text-align:center}
+.lock{width:60px;height:60px;margin:0 auto;border-radius:50%;background:var(--accent-soft);color:var(--brand);display:grid;place-items:center}
+.gate h3{font-weight:500;font-size:18px;margin:14px 0 4px}
+.gate p{color:var(--text-2);margin:0 0 16px}
+.gate input{width:170px;text-align:center;letter-spacing:.45em;font-size:22px;padding:8px;border:none;border-bottom:2px solid var(--accent);background:transparent;outline:none}
+.gate .err{color:#E5484D;font-size:13px;min-height:18px;margin:8px 0 6px}
+.foot{color:var(--text-2);font-size:12.5px;padding:6px 6px 0;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.foot a,.foot button{color:var(--brand);background:none;border:none;padding:0;cursor:pointer;font-size:12.5px;text-decoration:none}
+[data-theme="dark"] .foot a,[data-theme="dark"] .foot button{color:var(--accent)}
+[data-view="publik"] .kader-only,[data-view="kader"] .publik-only{display:none}
+</style>
+</head>
+<body data-view="publik">
+
+<header class="head">
+  <div class="head-in">
+    <a class="ib" href="index.html" aria-label="Kembali ke chat"><svg width="24" height="24" viewBox="0 0 24 24"><path fill="currentColor" d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></a>
+    <h1>Liga Nol Asap<small><span id="viewLbl">Dasbor publik</span> · pekan <span id="weekNo">4</span> · data simulasi</small></h1>
+    <button class="ib" id="themeBtn" aria-label="Ganti tema terang atau gelap">
+      <svg id="moon" width="22" height="22" viewBox="0 0 24 24"><path fill="currentColor" d="M20.7 14.6A8.5 8.5 0 0 1 9.4 3.3 8.5 8.5 0 1 0 20.7 14.6z"/></svg>
+      <svg id="sun" width="22" height="22" viewBox="0 0 24 24" style="display:none"><path fill="currentColor" d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM11 1h2v3h-2zm0 19h2v3h-2zM1 11h3v2H1zm19 0h3v2h-3zM4.2 5.6l1.4-1.4 2.1 2.1-1.4 1.4zm12.1 12.1 1.4-1.4 2.1 2.1-1.4 1.4zM4.2 18.4l2.1-2.1 1.4 1.4-2.1 2.1zM16.3 6.3l2.1-2.1 1.4 1.4-2.1 2.1z"/></svg>
+    </button>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button type="button" id="tabPub" role="tab">Publik</button>
+    <button type="button" id="tabKad" role="tab"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M17 9h-1V7a4 4 0 0 0-8 0v2H7a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2zm-7-2a2 2 0 0 1 4 0v2h-4zm2 11a2 2 0 1 1 0-4 2 2 0 0 1 0 4z"/></svg>Kader <span class="badge" id="badge" style="display:none">0</span></button>
+  </nav>
+</header>
+
+<div class="wrap">
+
+  <div class="gate" id="gate" style="display:none">
+    <div class="lock"><svg width="28" height="28" viewBox="0 0 24 24"><path fill="currentColor" d="M17 9h-1V7a4 4 0 0 0-8 0v2H7a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2zm-7-2a2 2 0 0 1 4 0v2h-4zm2 11a2 2 0 1 1 0-4 2 2 0 0 1 0 4z"/></svg></div>
+    <h3>Khusus kader RW</h3>
+    <p>Masukkan PIN untuk melihat laporan warga.<br><small>PIN demo: 2026</small></p>
+    <form id="pinForm"><input id="pin" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="PIN kader"><div class="err" id="pinErr"></div><button class="btn" type="submit">Masuk</button></form>
+  </div>
+
+  <div id="content">
+    <div class="banner publik-only">Halaman publik untuk warga. Laporan warga tidak ditampilkan di sini.</div>
+    <div class="banner kader-only">Masuk sebagai kader. Halaman ini memuat laporan warga, jangan dibagikan. <button class="btn ghost" type="button" id="logout">Keluar</button></div>
+
+    <section class="sec">
+      <h2><span>Kualitas udara</span><span class="aside" id="upd">–</span></h2>
+      <div class="bar"><label for="rwSel" style="color:var(--text-2);font-size:13.5px">RW</label><select id="rwSel"></select></div>
+      <div class="stats">
+        <div class="stat"><span>PM2.5 sekarang</span><b id="pmNow">–</b><em><i class="dot" id="pmDot"></i><span id="pmCat">–</span></em></div>
+        <div class="stat"><span>Rata-rata sore 17–21</span><b id="pmEve">–</b><em>µg/m³, pekan ini</em></div>
+        <div class="stat"><span>Sebelum liga</span><b id="pmBase">–</b><em>µg/m³, baseline sore</em></div>
+        <div class="stat"><span>Perubahan sore</span><b id="pmDelta">–</b><em>target turun ≥10%</em></div>
+      </div>
+      <svg class="chart" id="chart" viewBox="0 0 760 250" role="img" aria-label="PM2.5 per jam, pekan ini dibanding sebelum liga"></svg>
+      <div class="legend">
+        <span><i style="background:var(--accent)"></i>Pekan ini</span>
+        <span><i style="background:var(--base-line)"></i>Sebelum liga</span>
+        <span><i style="background:var(--band);height:10px"></i>Jam bakar sampah 17.00–21.00</span>
+      </div>
+    </section>
+
+    <section class="sec">
+      <h2><span>Klasemen Liga RW</span><span class="aside">diperbarui tiap Minggu malam</span></h2>
+      <ol class="league" id="league"></ol>
+      <p class="note">Skor = 40% titik bakar (target turun ≥25%) + 40% KK aktif setor (target ≥60%) + 20% PM2.5 sore (target turun ≥10%). Tiap bagian dibandingkan dengan targetnya; maksimal 100.</p>
+    </section>
+
+    <section class="sec kader-only">
+      <h2><span>Laporan warga</span><span class="aside" id="sla">–</span></h2>
+      <ul class="reports" id="reports"></ul>
+      <p class="note">Mengubah status laporan dari chat akan mengirim kabar ke pelapor lewat bot.</p>
+    </section>
+
+    <section class="sec kader-only">
+      <h2><span>Teruskan ke grup RW</span><span class="aside">siap disalin</span></h2>
+      <div class="forward" id="fwd"></div>
+      <div style="margin-top:10px"><button class="btn ghost" type="button" id="copyFwd">Salin teks</button></div>
+    </section>
+
+    <section class="sec">
+      <h2><span>Alur data</span></h2>
+      <div class="flow">
+        <div>Sensor PM2.5<small>tiap 5 menit</small></div><span>→</span>
+        <div>Server Liga<small>webhook + database</small></div><span>→</span>
+        <div>WhatsApp Cloud API<small>balasan bot, kabar ke kader</small></div>
+      </div>
+    </section>
+
+    <div class="foot">
+      <span>Tim Follibrium · Universitas Bina Nusantara · AIRIMPACT 2026. Prototipe; data simulasi.</span>
+      <span><a href="index.html">Buka chat bot</a> · <button type="button" id="reset">Reset demo</button></span>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const root = document.documentElement;
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+    del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  };
+
+  /* ---------- theme ---------- */
+  function syncTheme() {
+    const dark = root.getAttribute("data-theme") === "dark";
+    $("moon").style.display = dark ? "none" : "block";
+    $("sun").style.display = dark ? "block" : "none";
+    document.querySelector('meta[name="theme-color"]').content = dark ? "#202C33" : "#008069";
+  }
+  $("themeBtn").addEventListener("click", () => {
+    const t = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", t);
+    try { localStorage.setItem("lna-theme", t); } catch (e) {}
+    syncTheme(); renderSensor();
+  });
+  window.addEventListener("storage", e => { if (e.key === "lna-theme" && e.newValue) { root.setAttribute("data-theme", e.newValue); syncTheme(); renderSensor(); } });
+  syncTheme();
+
+  /* ---------- simulated data (same model as index.html) ---------- */
+  const RW = [
+    { id: "RW 05", base: 48, red: 0.30, burnBase: 22, burnNow: 15, kk: 0.66, kel: "Kel. Sukamaju" },
+    { id: "RW 07", base: 52, red: 0.18, burnBase: 25, burnNow: 19, kk: 0.58, kel: "Kel. Sukamaju" },
+    { id: "RW 09", base: 45, red: 0.12, burnBase: 18, burnNow: 15, kk: 0.49, kel: "Kel. Jatimulya" },
+    { id: "RW 12", base: 50, red: 0.08, burnBase: 20, burnNow: 18, kk: 0.41, kel: "Kel. Jatimulya" },
+  ];
+  const WEEK = 4;
+  function curve(rw, f) {
+    const o = [];
+    for (let h = 0; h < 24; h++) {
+      const bg = 22 - 8 * Math.cos((h - 7) / 24 * 2 * Math.PI) + (h >= 6 && h <= 9 ? 6 : 0);
+      o.push(Math.max(5, bg + Math.exp(-Math.pow((h - 18.8) / 1.6, 2)) * rw.base * f));
+    }
+    return o;
+  }
+  const baseCurve = r => curve(r, 1), nowCurve = r => curve(r, 1 - r.red);
+  const eveAvg = c => (c[17] + c[18] + c[19] + c[20] + c[21]) / 5;
+  function category(v) {
+    if (v <= 9) return ["Baik", "#25D366"];
+    if (v <= 35.4) return ["Sedang", "#E0B000"];
+    if (v <= 55.4) return ["Tidak sehat bagi kelompok sensitif", "#F08A24"];
+    if (v <= 125.4) return ["Tidak sehat", "#E5484D"];
+    return ["Sangat tidak sehat", "#8E4EC6"];
+  }
+  function score(r) {
+    const burnDrop = (r.burnBase - r.burnNow) / r.burnBase;
+    const pmDrop = 1 - eveAvg(nowCurve(r)) / eveAvg(baseCurve(r));
+    const s = 40 * Math.min(burnDrop / .25, 1) + 40 * Math.min(r.kk / .6, 1) + 20 * Math.min(Math.max(pmDrop, 0) / .1, 1);
+    return { burnDrop, pmDrop, s: Math.round(s) };
+  }
+  const ranked = () => RW.map(r => ({ r, ...score(r) })).sort((a, b) => b.s - a.s);
+  function live(i) {
+    const now = Date.now(), h = ((now / 1000) % 72) / 3, c = nowCurve(RW[i]), k = Math.floor(h) % 24;
+    const tick = Math.floor(now / 3000), rnd = ((Math.sin(tick * 12.9898 + i * 78.233) * 43758.5453) % 1 + 1) % 1;
+    return { v: (c[k] + (c[(k + 1) % 24] - c[k]) * (h % 1)) * (0.96 + rnd * 0.08), h };
+  }
+  const pct = x => Math.round(x * 100) + "%";
+  const two = n => String(n).padStart(2, "0");
+  const hhmm = h => two(Math.floor(h)) + "." + two(Math.floor((h % 1) * 60));
+
+  /* ---------- sensor ---------- */
+  const sel = $("rwSel");
+  RW.forEach((r, i) => sel.add(new Option(r.id + " · " + r.kel, i)));
+  const mine = RW.findIndex(r => r.id === store.get("lna-myrw", null));
+  let cur = mine >= 0 ? mine : 0; sel.value = cur;
+  function renderSensor() {
+    const r = RW[cur], L = live(cur), [cat, col] = category(L.v);
+    $("pmNow").textContent = L.v.toFixed(0);
+    $("pmDot").style.background = col; $("pmCat").textContent = cat;
+    const ne = eveAvg(nowCurve(r)), be = eveAvg(baseCurve(r));
+    $("pmEve").textContent = ne.toFixed(0); $("pmBase").textContent = be.toFixed(0);
+    $("pmDelta").textContent = "−" + pct(1 - ne / be);
+    $("upd").textContent = "jam sensor " + hhmm(L.h) + " · simulasi";
+    const svg = $("chart"), W = Math.max(300, Math.round(svg.getBoundingClientRect().width || 760)), narrow = W < 520;
+    const H = narrow ? 210 : 250, Lm = 30, R = 6, T = 12, B = 24;
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    const nc = nowCurve(r), bc = baseCurve(r), max = Math.ceil(Math.max(...bc) / 20) * 20;
+    const x = h => Lm + (W - Lm - R) * h / 23, y = v => T + (H - T - B) * (1 - v / max);
+    let s = `<rect x="${x(17)}" y="${T}" width="${x(21) - x(17)}" height="${H - T - B}" fill="var(--band)"/>`;
+    for (let g = 0; g <= max; g += 20) s += `<line x1="${Lm}" x2="${W - R}" y1="${y(g)}" y2="${y(g)}" stroke="var(--grid)"/><text x="${Lm - 8}" y="${y(g) + 4}" font-size="12" text-anchor="end" fill="var(--text-2)">${g}</text>`;
+    for (let h = 0; h < 24; h += (narrow ? 6 : 3)) s += `<text x="${x(h)}" y="${H - 5}" font-size="12" text-anchor="middle" fill="var(--text-2)">${two(h)}.00</text>`;
+    const path = c => c.map((v, h) => (h ? "L" : "M") + x(h).toFixed(1) + "," + y(v).toFixed(1)).join("");
+    s += `<path d="${path(bc)}" fill="none" stroke="var(--base-line)" stroke-width="1.6" stroke-dasharray="4 4"/>`;
+    s += `<path d="${path(nc)}" fill="none" stroke="var(--accent)" stroke-width="2.5"/>`;
+    s += `<circle cx="${x(Math.min(L.h, 23))}" cy="${y(L.v)}" r="5" fill="var(--accent)" stroke="var(--panel)" stroke-width="2"/>`;
+    $("chart").innerHTML = s;
+  }
+  sel.addEventListener("change", () => { cur = +sel.value; renderSensor(); });
+  let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(renderSensor, 150); });
+  renderSensor(); setInterval(renderSensor, 3000);
+
+  /* ---------- league ---------- */
+  $("weekNo").textContent = WEEK;
+  $("league").innerHTML = ranked().map((o, i) => `
+    <li><span class="pos">${i + 1}</span>
+      <span class="nm">${o.r.id}<small>${o.r.kel}</small></span>
+      <span class="meter"><div><i style="width:${o.s}%"></i></div><b>${o.s}</b></span>
+      <span class="sub"><span>Titik bakar <b>−${pct(o.burnDrop)}</b></span><span>KK setor <b>${pct(o.r.kk)}</b></span><span>PM2.5 sore <b>−${pct(o.pmDrop)}</b></span></span>
+    </li>`).join("");
+  $("fwd").textContent = `Klasemen Liga Nol Asap · Pekan ${WEEK}\n` + ranked().map((o, i) => `${i + 1}. ${o.r.id} — ${o.s} poin`).join("\n") +
+    `\n\nAyo setor, bukan bakar! Cek udara RW kita: kirim UDARA ke bot Lapor Asap.`;
+  $("copyFwd").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText($("fwd").textContent); $("copyFwd").textContent = "Tersalin"; }
+    catch (e) { $("copyFwd").textContent = "Salin manual ya"; }
+    setTimeout(() => $("copyFwd").textContent = "Salin teks", 1500);
+  });
+
+  /* ---------- reports ---------- */
+  const STATUSES = ["Baru", "Ditindaklanjuti", "Selesai"];
+  const SEED = [
+    { no: "LA-018", rw: "RW 07", at: "Sen 17.42", loc: "Gg. Melati 3", st: 2, hrs: 20 },
+    { no: "LA-019", rw: "RW 05", at: "Sel 18.10", loc: "Jl. Kenanga", st: 2, hrs: 30 },
+    { no: "LA-020", rw: "RW 12", at: "Rab 17.55", loc: "Gg. Masjid", st: 1, hrs: 41 },
+    { no: "LA-021", rw: "RW 09", at: "Kam 19.03", loc: "Lapangan RT 2", st: 0, hrs: 52 },
+  ];
+  function allReports() {
+    const seedSt = store.get("lna-status", {});
+    const seed = SEED.map(r => ({ ...r, st: seedSt[r.no] ?? r.st, chat: false }));
+    const chat = store.get("lna-reports", []).map(r => ({ ...r, hrs: r.st > 0 ? 2 : null, chat: true }));
+    return seed.concat(chat);
+  }
+  function renderReports() {
+    const list = allReports();
+    $("reports").innerHTML = list.slice().reverse().map(r => `
+      <li><span class="ic">${r.rw.replace("RW ", "")}</span>
+        <span class="tx"><b>${r.no}</b>${r.chat && !r.seen ? '<span class="new">BARU</span>' : ""}<small>${r.rw} · ${r.at} · ${r.loc}${r.chat ? " · dari chat" : ""}</small></span>
+        <select data-no="${r.no}" aria-label="Status ${r.no}">${STATUSES.map((s, i) => `<option value="${i}"${i === r.st ? " selected" : ""}>${s}</option>`).join("")}</select></li>`).join("");
+    $("reports").querySelectorAll("select").forEach(s => s.addEventListener("change", e => setStatus(e.target.dataset.no, +e.target.value)));
+    const ok = list.filter(r => r.st > 0 && r.hrs != null && r.hrs <= 48).length;
+    const p = list.length ? ok / list.length : 0;
+    $("sla").innerHTML = `ditindaklanjuti ≤48 jam: <b style="color:var(--text)">${pct(p)}</b> ${p >= .8 ? "(sesuai target)" : "(target 80%)"}`;
+    const unseen = store.get("lna-reports", []).filter(r => !r.seen).length;
+    $("badge").textContent = unseen; $("badge").style.display = unseen ? "" : "none";
+  }
+  function setStatus(no, st) {
+    const chat = store.get("lna-reports", []), r = chat.find(x => x.no === no);
+    if (r) {
+      const before = r.st; r.st = st; store.set("lna-reports", chat);
+      if (st > before) { const q = store.get("lna-notify", []); q.push({ no, rw: r.rw, st }); store.set("lna-notify", q); }
+    } else {
+      const m = store.get("lna-status", {}); m[no] = st; store.set("lna-status", m);
+    }
+    renderReports();
+  }
+  function markSeen() {
+    const chat = store.get("lna-reports", []);
+    if (chat.some(r => !r.seen)) { setTimeout(() => { chat.forEach(r => r.seen = true); store.set("lna-reports", chat); renderReports(); }, 4000); }
+  }
+  window.addEventListener("storage", e => { if (e.key === "lna-reports" || e.key === "lna-status") renderReports(); });
+  window.addEventListener("focus", renderReports);
+  renderReports();
+
+  /* ---------- views ---------- */
+  let unlocked = false;
+  try { unlocked = sessionStorage.getItem("lna-kader") === "1"; } catch (e) {}
+  function setView(v) {
+    document.body.dataset.view = v;
+    $("tabPub").classList.toggle("on", v === "publik");
+    $("tabKad").classList.toggle("on", v === "kader");
+    $("viewLbl").textContent = v === "publik" ? "Dasbor publik" : "Dasbor kader";
+    const locked = v === "kader" && !unlocked;
+    $("gate").style.display = locked ? "" : "none";
+    $("content").style.display = locked ? "none" : "";
+    if (locked) setTimeout(() => $("pin").focus(), 50);
+    if (v === "kader" && unlocked) markSeen();
+    if (location.hash !== "#" + v) history.replaceState(null, "", "#" + v);
+  }
+  $("tabPub").addEventListener("click", () => setView("publik"));
+  $("tabKad").addEventListener("click", () => setView("kader"));
+  window.addEventListener("hashchange", () => setView(location.hash === "#kader" ? "kader" : "publik"));
+  $("pinForm").addEventListener("submit", e => {
+    e.preventDefault();
+    if ($("pin").value === "2026") {
+      unlocked = true; try { sessionStorage.setItem("lna-kader", "1"); } catch (e) {}
+      $("pin").value = ""; $("pinErr").textContent = ""; setView("kader");
+    } else { $("pinErr").textContent = "PIN salah. Coba lagi."; $("pin").select(); }
+  });
+  $("logout").addEventListener("click", () => {
+    unlocked = false; try { sessionStorage.removeItem("lna-kader"); } catch (e) {}
+    setView("publik");
+  });
+  $("reset").addEventListener("click", () => {
+    ["lna-reports", "lna-status", "lna-notify", "lna-myrw"].forEach(store.del);
+    renderReports();
+  });
+  setView(location.hash === "#kader" ? "kader" : "publik");
+})();
+</script>
+</body>
+</html>

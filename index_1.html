@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#008069">
+<title>Lapor Asap · Liga Nol Asap</title>
+<meta name="description" content="Simulasi bot WhatsApp Lapor Asap untuk Liga Nol Asap. Tim Follibrium, AIRIMPACT 2026.">
+<script>
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem("lna-theme"); } catch (e) {}
+    if (!t) t = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", t);
+  })();
+</script>
+<style>
+:root, [data-theme="light"]{
+  --app:#D1D7DB; --head:#008069; --head-text:#FFFFFF; --head-sub:rgba(255,255,255,.8);
+  --chat:#EFEAE2; --in:#FFFFFF; --out:#D9FDD3; --text:#111B21; --text-2:#667781;
+  --line:#E9EDEF; --accent:#00A884; --tick:#53BDEB; --link:#027EB5;
+  --chip:#FFFFFF; --sys:#FFEECD; --sys-text:#54656F; --bar:#F0F2F5; --input:#FFFFFF;
+  --sheet:#FFFFFF; --hover:#F5F6F6; --shadow:0 1px .5px rgba(11,20,26,.13);
+}
+[data-theme="dark"]{
+  --app:#0C1317; --head:#202C33; --head-text:#E9EDEF; --head-sub:#8696A0;
+  --chat:#0B141A; --in:#202C33; --out:#005C4B; --text:#E9EDEF; --text-2:#8696A0;
+  --line:#222D34; --accent:#00A884; --tick:#53BDEB; --link:#53BDEB;
+  --chip:#182229; --sys:#182229; --sys-text:#FFD279; --bar:#202C33; --input:#2A3942;
+  --sheet:#233138; --hover:#2A3942; --shadow:0 1px .5px rgba(11,20,26,.4);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:var(--app);color:var(--text);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+svg{display:block}
+
+.app{height:100vh;height:100dvh;display:flex;justify-content:center}
+.chat{width:100%;max-width:560px;height:100%;display:flex;flex-direction:column;background:var(--chat);position:relative;overflow:hidden}
+@media (min-width:600px){.chat{box-shadow:0 0 0 1px rgba(11,20,26,.06),0 6px 24px rgba(11,20,26,.12)}}
+
+/* header */
+.head{flex:none;background:var(--head);color:var(--head-text);display:flex;align-items:center;gap:6px;padding:calc(6px + env(safe-area-inset-top)) 4px 6px 2px;min-height:56px}
+.ib{background:none;border:none;padding:8px;border-radius:50%;cursor:pointer;color:inherit;display:grid;place-items:center}
+.ib:active{background:rgba(255,255,255,.15)}
+.ava{width:38px;height:38px;border-radius:50%;background:#fff;color:#008069;display:grid;place-items:center;font-weight:700;font-size:14px;flex:none}
+[data-theme="dark"] .ava{background:var(--accent);color:#fff}
+.who{flex:1;min-width:0;padding-left:6px}
+.who b{display:flex;align-items:center;gap:4px;font-weight:500;font-size:16.5px;white-space:nowrap}
+.who b .nm{overflow:hidden;text-overflow:ellipsis}
+.who b svg{flex:none}
+.who small{display:block;font-size:13px;color:var(--head-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* menu */
+.menu{position:absolute;right:8px;top:calc(48px + env(safe-area-inset-top));background:var(--sheet);border-radius:8px;box-shadow:0 2px 14px rgba(11,20,26,.25);padding:6px 0;min-width:200px;display:none;z-index:10}
+.menu.open{display:block}
+.menu button{display:block;width:100%;text-align:left;background:none;border:none;padding:12px 18px;cursor:pointer;font-size:15px}
+.menu button:hover{background:var(--hover)}
+
+/* messages */
+.msgs{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 12px 10px;display:flex;flex-direction:column;overscroll-behavior:contain}
+.day{align-self:center;background:var(--chip);color:var(--text-2);font-size:12.5px;padding:5px 12px;border-radius:8px;box-shadow:var(--shadow);margin:6px 0 10px}
+.sys{align-self:center;background:var(--sys);color:var(--sys-text);font-size:12.5px;padding:6px 12px;border-radius:8px;box-shadow:var(--shadow);margin:0 0 10px;text-align:center;max-width:88%}
+.row{display:flex;margin-bottom:2px}
+.row.first{margin-top:8px}
+.row.out{justify-content:flex-end}
+.bub{position:relative;max-width:85%;padding:6px 8px 8px 9px;border-radius:8px;box-shadow:var(--shadow);white-space:pre-line;word-wrap:break-word;overflow-wrap:anywhere}
+.in .bub{background:var(--in)}
+.out .bub{background:var(--out)}
+.row.first.in .bub{border-top-left-radius:0}
+.row.first.out .bub{border-top-right-radius:0}
+.row.first.in .bub::before{content:"";position:absolute;left:-8px;top:0;border-right:8px solid var(--in);border-bottom:13px solid transparent}
+.row.first.out .bub::before{content:"";position:absolute;right:-8px;top:0;border-left:8px solid var(--out);border-bottom:13px solid transparent}
+.meta{float:right;margin:6px 0 -5px 10px;font-size:11px;color:var(--text-2);display:inline-flex;align-items:center;gap:3px;position:relative;top:4px}
+.ticks{width:16px;height:11px}
+.ticks.read{color:var(--tick)}
+.bub b{font-weight:600}
+.bub a{color:var(--link);text-decoration:none;word-break:break-all}
+.bub small{color:var(--text-2);font-size:12.5px}
+.img{width:min(240px,62vw);aspect-ratio:16/10;border-radius:6px;margin:-2px -3px 4px -5px;background:linear-gradient(170deg,#b9c1c5,#8e989d 45%,#6f777b);position:relative;overflow:hidden}
+.img::before{content:"";position:absolute;left:30%;bottom:18%;width:45%;height:60%;border-radius:50%;background:radial-gradient(closest-side,rgba(240,240,240,.85),rgba(240,240,240,0));filter:blur(4px)}
+.map{width:min(240px,62vw);aspect-ratio:16/10;border-radius:6px;margin:-2px -3px 4px -5px;position:relative;background:
+  linear-gradient(90deg,transparent 46%,#fff 46% 50%,transparent 50%),
+  linear-gradient(0deg,transparent 58%,#fff 58% 62%,transparent 62%),
+  linear-gradient(35deg,transparent 70%,#f7e7a8 70% 73%,transparent 73%),#dfe9d8}
+.map::after{content:"";position:absolute;left:calc(48% - 9px);top:calc(60% - 26px);width:18px;height:18px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#e5484d;box-shadow:0 0 0 3px rgba(255,255,255,.7)}
+.btns{display:flex;flex-direction:column;gap:2px;margin-top:2px;width:85%;max-width:320px}
+.btns button{background:var(--in);border:none;border-radius:8px;box-shadow:var(--shadow);color:var(--link);padding:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;font-size:15px}
+.btns button svg{width:16px;height:16px}
+
+/* composer */
+.composer{flex:none;display:flex;align-items:flex-end;gap:6px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:transparent}
+.field{flex:1;min-width:0;display:flex;align-items:center;background:var(--input);border-radius:24px;box-shadow:var(--shadow);padding:2px 4px}
+.field input{flex:1;min-width:0;border:none;outline:none;background:transparent;padding:10px 4px;font-size:16px}
+.field input::placeholder{color:var(--text-2)}
+.field .ib{color:var(--text-2);padding:8px}
+.clip.hint{color:var(--accent);animation:pulse 1.1s ease-in-out 3}
+@keyframes pulse{50%{transform:scale(1.2)}}
+.send{flex:none;width:48px;height:48px;border:none;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;cursor:pointer}
+
+/* attach + sheet */
+.attach{position:absolute;left:8px;right:8px;bottom:calc(64px + env(safe-area-inset-bottom));background:var(--sheet);border-radius:16px;box-shadow:0 2px 14px rgba(11,20,26,.2);padding:18px 10px;display:none;z-index:5;max-width:380px}
+.attach.open{display:flex;gap:18px;justify-content:flex-start;padding-left:22px}
+.attach button{background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;font-size:13px;color:var(--text-2)}
+.attach i{width:54px;height:54px;border-radius:50%;display:grid;place-items:center}
+.veil{position:absolute;inset:0;background:rgba(11,20,26,.45);display:none;z-index:6}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--sheet);border-radius:16px 16px 0 0;padding:8px 0 calc(14px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .2s ease;z-index:7}
+.sheet.open{transform:none}
+.sheet h4{margin:6px 20px 8px;font-weight:500;font-size:16px;text-align:center}
+.grab{width:36px;height:4px;border-radius:2px;background:var(--text-2);opacity:.4;margin:2px auto 6px}
+.sheet label{display:flex;align-items:center;justify-content:space-between;padding:13px 22px;border-top:1px solid var(--line);cursor:pointer}
+.sheet label small{display:block;color:var(--text-2);font-size:12.5px}
+.sheet input{accent-color:var(--accent);width:20px;height:20px}
+.sheet .go{display:flex;justify-content:flex-end;padding:10px 18px 0}
+.sheet .go button{background:var(--accent);color:#fff;border:none;border-radius:20px;padding:9px 22px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="app">
+<main class="chat" aria-label="Chat Lapor Asap">
+
+  <header class="head">
+    <button class="ib" aria-label="Kembali" tabindex="-1"><svg width="24" height="24" viewBox="0 0 24 24"><path fill="currentColor" d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg></button>
+    <div class="ava" aria-hidden="true">LA</div>
+    <div class="who">
+      <b><span class="nm">Lapor Asap</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" aria-label="akun bisnis terverifikasi"><path fill="#25D366" d="M12 1l2.6 2.2 3.4-.3.9 3.3 3.1 1.5-1 3.3 1 3.3-3.1 1.5-.9 3.3-3.4-.3L12 23l-2.6-2.2-3.4.3-.9-3.3L2 16.3l1-3.3-1-3.3 3.1-1.5.9-3.3 3.4.3z"/><path fill="#fff" d="M10.6 15.6l-3.2-3.2 1.4-1.4 1.8 1.8 4.6-4.6 1.4 1.4z"/></svg>
+      </b>
+      <small id="status">Akun bisnis · Liga Nol Asap</small>
+    </div>
+    <button class="ib" id="menuBtn" aria-label="Menu lainnya"><svg width="24" height="24" viewBox="0 0 24 24"><path fill="currentColor" d="M12 7a2 2 0 1 0-.001-4.001A2 2 0 0 0 12 7zm0 2a2 2 0 1 0-.001 3.999A2 2 0 0 0 12 9zm0 6a2 2 0 1 0-.001 3.999A2 2 0 0 0 12 15z"/></svg></button>
+  </header>
+
+  <div class="menu" id="menu" role="menu">
+    <button type="button" id="mDash" role="menuitem">Buka dasbor publik</button>
+    <button type="button" id="mTheme" role="menuitem">Mode gelap</button>
+    <button type="button" id="mClear" role="menuitem">Bersihkan chat</button>
+  </div>
+
+  <div class="msgs" id="msgs" aria-live="polite"></div>
+
+  <div class="attach" id="attach" role="menu">
+    <button type="button" data-act="foto" role="menuitem"><i style="background:#BF59CF"><svg width="24" height="24" viewBox="0 0 24 24"><path fill="#fff" d="M4 5h3l2-2h6l2 2h3a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm8 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0-2a3 3 0 1 1 0-6 3 3 0 0 1 0 6z"/></svg></i>Kamera</button>
+    <button type="button" data-act="lokasi" role="menuitem"><i style="background:#1FA855"><svg width="24" height="24" viewBox="0 0 24 24"><path fill="#fff" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg></i>Lokasi</button>
+  </div>
+
+  <div class="veil" id="veil"></div>
+  <div class="sheet" id="sheet" role="dialog" aria-label="Pilih RW">
+    <div class="grab"></div>
+    <h4>Pilih RW</h4>
+    <div id="sheetList"></div>
+    <div class="go"><button type="button" id="sheetSend">Kirim</button></div>
+  </div>
+
+  <form class="composer" id="composer">
+    <div class="field">
+      <button type="button" class="ib clip" id="clip" aria-label="Lampirkan"><svg width="24" height="24" viewBox="0 0 24 24"><path fill="currentColor" d="M16.5 6.5v10.6a4.5 4.5 0 0 1-9 0V5.6a3 3 0 0 1 6 0v10.5a1.5 1.5 0 0 1-3 0V6.5H9v9.6a3 3 0 0 0 6 0V5.6a4.5 4.5 0 0 0-9 0v11.5a6 6 0 0 0 12 0V6.5h-1.5z"/></svg></button>
+      <input id="input" autocomplete="off" enterkeyhint="send" placeholder="Ketik pesan" aria-label="Ketik pesan">
+    </div>
+    <button type="submit" class="send" aria-label="Kirim">
+      <svg id="micIco" width="24" height="24" viewBox="0 0 24 24"><path fill="currentColor" d="M12 15a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v7a3 3 0 0 0 3 3zm5.3-3c0 3-2.5 5.1-5.3 5.1S6.7 15 6.7 12H5c0 3.4 2.7 6.2 6 6.7V22h2v-3.3c3.3-.5 6-3.3 6-6.7h-1.7z"/></svg>
+      <svg id="sendIco" width="22" height="22" viewBox="0 0 24 24" style="display:none"><path fill="currentColor" d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>
+    </button>
+  </form>
+</main>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const root = document.documentElement;
+
+  /* ---------- shared demo storage (same keys as dasbor.html) ---------- */
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  };
+
+  /* ---------- simulated data (same model as dasbor.html) ---------- */
+  const RW = [
+    { id: "RW 05", base: 48, red: 0.30, burnBase: 22, burnNow: 15, kk: 0.66, kel: "Kel. Sukamaju" },
+    { id: "RW 07", base: 52, red: 0.18, burnBase: 25, burnNow: 19, kk: 0.58, kel: "Kel. Sukamaju" },
+    { id: "RW 09", base: 45, red: 0.12, burnBase: 18, burnNow: 15, kk: 0.49, kel: "Kel. Jatimulya" },
+    { id: "RW 12", base: 50, red: 0.08, burnBase: 20, burnNow: 18, kk: 0.41, kel: "Kel. Jatimulya" },
+  ];
+  const WEEK = 4, SEED_REPORTS = 4, FIRST_NO = 18;
+  function curve(rw, f) {
+    const o = [];
+    for (let h = 0; h < 24; h++) {
+      const bg = 22 - 8 * Math.cos((h - 7) / 24 * 2 * Math.PI) + (h >= 6 && h <= 9 ? 6 : 0);
+      o.push(Math.max(5, bg + Math.exp(-Math.pow((h - 18.8) / 1.6, 2)) * rw.base * f));
+    }
+    return o;
+  }
+  const baseCurve = r => curve(r, 1), nowCurve = r => curve(r, 1 - r.red);
+  const eveAvg = c => (c[17] + c[18] + c[19] + c[20] + c[21]) / 5;
+  function category(v) {
+    if (v <= 9) return "Baik"; if (v <= 35.4) return "Sedang";
+    if (v <= 55.4) return "Tidak sehat bagi kelompok sensitif"; if (v <= 125.4) return "Tidak sehat"; return "Sangat tidak sehat";
+  }
+  function score(r) {
+    const bd = (r.burnBase - r.burnNow) / r.burnBase, pd = 1 - eveAvg(nowCurve(r)) / eveAvg(baseCurve(r));
+    return Math.round(40 * Math.min(bd / .25, 1) + 40 * Math.min(r.kk / .6, 1) + 20 * Math.min(Math.max(pd, 0) / .1, 1));
+  }
+  const ranked = () => RW.map(r => ({ r, s: score(r) })).sort((a, b) => b.s - a.s);
+  // same value as the dashboard at the same moment: deterministic per 3-second tick
+  function liveValue(i) {
+    const now = Date.now(), h = ((now / 1000) % 72) / 3, c = nowCurve(RW[i]), k = Math.floor(h) % 24;
+    const tick = Math.floor(now / 3000), rnd = ((Math.sin(tick * 12.9898 + i * 78.233) * 43758.5453) % 1 + 1) % 1;
+    return (c[k] + (c[(k + 1) % 24] - c[k]) * (h % 1)) * (0.96 + rnd * 0.08);
+  }
+  const pct = x => Math.round(x * 100) + "%";
+  const two = n => String(n).padStart(2, "0");
+  const clock = () => { const d = new Date(); return two(d.getHours()) + "." + two(d.getMinutes()); };
+
+  /* ---------- links to the dashboard ---------- */
+  const here = location.href.split("#")[0].replace(/[^/]*$/, "");
+  const shown = location.protocol.startsWith("http") ? here.replace(/^https?:\/\//, "") : "";
+  const link = view => `<a href="dasbor.html#${view}" target="_blank" rel="noopener">${shown}dasbor.html#${view}</a>`;
+
+  /* ---------- theme ---------- */
+  function syncTheme() {
+    const dark = root.getAttribute("data-theme") === "dark";
+    $("mTheme").textContent = dark ? "Mode terang" : "Mode gelap";
+    document.querySelector('meta[name="theme-color"]').content = dark ? "#202C33" : "#008069";
+  }
+  syncTheme();
+  window.addEventListener("storage", e => { if (e.key === "lna-theme" && e.newValue) { root.setAttribute("data-theme", e.newValue); syncTheme(); } });
+
+  /* ---------- menu ---------- */
+  const menu = $("menu");
+  $("menuBtn").addEventListener("click", e => { e.stopPropagation(); menu.classList.toggle("open"); });
+  $("mTheme").addEventListener("click", () => {
+    const t = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", t);
+    try { localStorage.setItem("lna-theme", t); } catch (e) {}
+    syncTheme(); menu.classList.remove("open");
+  });
+  $("mDash").addEventListener("click", () => { menu.classList.remove("open"); window.open("dasbor.html#publik", "_blank", "noopener"); });
+  $("mClear").addEventListener("click", () => { menu.classList.remove("open"); startChat(); });
+
+  /* ---------- chat rendering ---------- */
+  const msgs = $("msgs");
+  let lastSide = null, pendingTicks = [], flow = null;
+  const TICK = `<svg class="ticks" viewBox="0 0 16 11"><path fill="currentColor" d="M11.1.6 10 0 4.6 6.9 1.8 4.3.8 5.3l3.9 3.6zM15.2.6 14.1 0 8.7 6.9l-.9-.8-1 1 2 1.8z"/></svg>`;
+  const REPLY = `<svg viewBox="0 0 24 24"><path fill="currentColor" d="M10 9V5l-7 7 7 7v-4.1c5 0 8.5 1.6 11 5.1-1-5-4-10-11-11z"/></svg>`;
+  const LIST = `<svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 6h2v2H3zm4 0h14v2H7zM3 11h2v2H3zm4 0h14v2H7zm-4 5h2v2H3zm4 0h14v2H7z"/></svg>`;
+  const esc = s => s.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+  const bold = s => s.replace(/\*(.+?)\*/g, "<b>$1</b>");
+
+  function add(side, html, extra) {
+    const row = document.createElement("div");
+    row.className = "row " + side + (lastSide !== side ? " first" : "");
+    lastSide = side;
+    const b = document.createElement("div"); b.className = "bub";
+    b.innerHTML = html + `<span class="meta">${clock()}${side === "out" ? TICK : ""}</span>`;
+    row.appendChild(b); msgs.appendChild(row);
+    if (side === "out") pendingTicks.push(b.querySelector(".ticks"));
+    if (extra) msgs.appendChild(extra);
+    requestAnimationFrame(() => msgs.scrollTop = msgs.scrollHeight);
+  }
+  let queue = Promise.resolve();
+  function bot(html, buttons, listLabel) {
+    queue = queue.then(() => new Promise(done => {
+      $("status").textContent = "mengetik…";
+      setTimeout(() => {
+        pendingTicks.forEach(t => t.classList.add("read")); pendingTicks = [];
+        $("status").textContent = "Akun bisnis · Liga Nol Asap";
+        let extra = null;
+        if (buttons || listLabel) {
+          extra = document.createElement("div"); extra.className = "btns";
+          (buttons || []).forEach(l => {
+            const bt = document.createElement("button"); bt.type = "button"; bt.innerHTML = REPLY + l;
+            bt.addEventListener("click", () => handle(l)); extra.appendChild(bt);
+          });
+          if (listLabel) {
+            const bt = document.createElement("button"); bt.type = "button"; bt.innerHTML = LIST + listLabel;
+            bt.addEventListener("click", openSheet); extra.appendChild(bt);
+          }
+        }
+        add("in", bold(html), extra);
+        lastSide = extra ? null : "in";
+        done();
+      }, 600);
+    }));
+  }
+  const MENU = ["LAPOR", "SKOR", "UDARA"];
+  const myRw = () => store.get("lna-myrw", null);
+
+  /* ---------- bot logic ---------- */
+  function handle(raw) {
+    const text = raw.trim(); if (!text) return;
+    add("out", esc(text));
+    const k = text.toUpperCase();
+
+    if (flow && flow.step === "rw") {
+      const r = RW.find(x => x.id === k);
+      if (r) {
+        store.set("lna-myrw", r.id);
+        if (flow.then === "udara") { flow = null; return udara(); }
+        flow = { step: "foto", rw: r.id };
+        bot(`Laporan untuk *${r.id}*.\nKirim foto asap atau sampah yang dibakar lewat ikon 📎 > Kamera.`, ["BATAL"]); return hint();
+      }
+    }
+    if (k === "BATAL" && flow) { flow = null; return bot("Oke, dibatalkan.", MENU); }
+    if (flow && (flow.step === "foto" || flow.step === "lokasi")) {
+      bot(flow.step === "foto" ? "Kirim fotonya lewat ikon 📎 > Kamera ya." : "Bagikan lokasimu lewat ikon 📎 > Lokasi.", ["BATAL"]); return hint();
+    }
+
+    if (k === "LAPOR") { flow = { step: "rw" }; return bot("Terima kasih mau melapor. Pembakaran sampahnya ada di RW berapa?", null, "Pilih RW"); }
+    if (k === "SKOR" || k === "KLASEMEN") {
+      const lines = ranked().map((o, i) => `${i + 1}. ${o.r.id} — ${o.s} poin`).join("\n");
+      return bot(`*Klasemen Liga Nol Asap · Pekan ${WEEK}*\n${lines}\n\nGrafik dan klasemen lengkap:\n${link("publik")}`, ["UDARA", "LAPOR"]);
+    }
+    if (k === "UDARA") {
+      if (!myRw()) { flow = { step: "rw", then: "udara" }; return bot("Kamu tinggal di RW berapa?", null, "Pilih RW"); }
+      return udara();
+    }
+    if (k === "DASBOR" || k === "GRAFIK") return bot(`Dasbor publik Liga Nol Asap (udara per RW dan klasemen):\n${link("publik")}`, MENU);
+    if (k === "KADER") return bot(`Dasbor kader (perlu PIN):\n${link("kader")}\n\n<small>Demo: di versi asli, link ini hanya dikirim ke nomor yang terdaftar sebagai kader. PIN demo 2026.</small>`, MENU);
+    if (["BANTUAN", "MENU", "HALO", "HAI", "P", "INFO"].includes(k)) return welcome();
+    bot("Maaf, aku belum paham. Pilih salah satu di bawah, atau ketik BANTUAN.", MENU);
+  }
+  function udara() {
+    const i = RW.findIndex(x => x.id === myRw()), r = RW[i], v = liveValue(i), ne = eveAvg(nowCurve(r));
+    bot(`*Mata Udara ${r.id}*\nPM2.5 sekarang: ${v.toFixed(0)} µg/m³ (${category(v)})\nRata-rata sore pekan ini: ${ne.toFixed(0)} µg/m³, turun ${pct(1 - ne / eveAvg(baseCurve(r)))} dari sebelum liga.\n\nGrafik per jam:\n${link("publik")}`, ["SKOR", "LAPOR"]);
+  }
+  function welcome() {
+    bot("Halo! Aku bot *Lapor Asap* dari Liga Nol Asap.\n\n*LAPOR* laporkan pembakaran sampah\n*SKOR* klasemen Liga RW\n*UDARA* kualitas udara RW-mu\n*DASBOR* link grafik lengkap\n\nSetor, bukan bakar.", MENU);
+  }
+
+  /* ---------- RW list sheet ---------- */
+  const sheet = $("sheet"), veil = $("veil");
+  $("sheetList").innerHTML = RW.map((r, i) => `<label><span>${r.id}<small>${r.kel}</small></span><input type="radio" name="rw" value="${r.id}"${i === 0 ? " checked" : ""}></label>`).join("");
+  function openSheet() { veil.style.display = "block"; requestAnimationFrame(() => sheet.classList.add("open")); if (!flow) flow = { step: "rw" }; }
+  function closeSheet() { sheet.classList.remove("open"); setTimeout(() => veil.style.display = "none", 200); }
+  veil.addEventListener("click", closeSheet);
+  $("sheetSend").addEventListener("click", () => { const v = sheet.querySelector("input:checked").value; closeSheet(); handle(v); });
+
+  /* ---------- attachments ---------- */
+  const attach = $("attach"), clip = $("clip");
+  function hint() { clip.classList.remove("hint"); void clip.offsetWidth; clip.classList.add("hint"); }
+  clip.addEventListener("click", e => { e.stopPropagation(); attach.classList.toggle("open"); });
+  document.addEventListener("click", e => {
+    if (!attach.contains(e.target)) attach.classList.remove("open");
+    if (!menu.contains(e.target)) menu.classList.remove("open");
+  });
+  attach.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+    attach.classList.remove("open");
+    if (b.dataset.act === "foto") {
+      add("out", `<div class="img" role="img" aria-label="Foto asap"></div>`);
+      if (flow && flow.step === "foto") { flow.step = "lokasi"; bot("Foto diterima. Sekarang bagikan lokasimu lewat 📎 > Lokasi."); hint(); }
+      else bot("Foto diterima. Untuk melapor, ketik LAPOR dulu ya.", ["LAPOR"]);
+    } else {
+      add("out", `<div class="map" role="img" aria-label="Peta lokasi"></div><small>Lokasi terkini</small>`);
+      if (flow && flow.step === "lokasi") finishReport();
+      else bot("Lokasi diterima. Untuk melapor, ketik LAPOR dulu ya.", ["LAPOR"]);
+    }
+  }));
+  function finishReport() {
+    const list = store.get("lna-reports", []);
+    const no = "LA-" + String(FIRST_NO + SEED_REPORTS + list.length).padStart(3, "0");
+    const d = new Date(), days = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
+    list.push({ no, rw: flow.rw, at: days[d.getDay()] + " " + clock(), loc: "Titik dari WhatsApp", st: 0, ts: Date.now(), seen: false });
+    store.set("lna-reports", list);
+    bot(`Laporan *${no}* tercatat untuk ${flow.rw}.\nKader akan menindaklanjuti dalam 48 jam, dan kabarnya dikirim ke chat ini.\n\n<small>Demo: buka ${link("kader")}, PIN 2026, lalu ubah status laporannya.</small>`, MENU);
+    flow = null;
+  }
+
+  /* ---------- notifications from the kader dashboard ---------- */
+  function checkNotify() {
+    const q = store.get("lna-notify", []);
+    if (!q.length) return;
+    store.set("lna-notify", []);
+    q.forEach(n => bot(`*Kabar laporan ${n.no}*\nLaporanmu di ${n.rw} sudah *${n.st === 2 ? "selesai ditangani" : "ditindaklanjuti"}* oleh kader RW. Terima kasih sudah peduli.`));
+  }
+  window.addEventListener("storage", e => { if (e.key === "lna-notify") checkNotify(); });
+  window.addEventListener("focus", checkNotify);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) checkNotify(); });
+
+  /* ---------- composer ---------- */
+  const input = $("input");
+  input.addEventListener("input", () => {
+    const on = input.value.trim().length > 0;
+    $("micIco").style.display = on ? "none" : "block";
+    $("sendIco").style.display = on ? "block" : "none";
+  });
+  $("composer").addEventListener("submit", e => {
+    e.preventDefault(); if (!input.value.trim()) return;
+    handle(input.value); input.value = ""; input.dispatchEvent(new Event("input"));
+  });
+
+  /* ---------- start ---------- */
+  function startChat() {
+    msgs.innerHTML = `<div class="day">Hari ini</div><div class="sys">Prototipe untuk demo Liga Nol Asap. Semua data simulasi.</div>`;
+    lastSide = null; flow = null; pendingTicks = [];
+    welcome();
+    checkNotify();
+  }
+  startChat();
+})();
+</script>
+</body>
+</html>
